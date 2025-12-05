@@ -39,16 +39,25 @@
 As a developer, I was tired of juggling 10 different tools to understand my codebase:
 
 Security: Bandit, Snyk, Semgrep
+
 Performance: Profilers, linters, manual code review
+
 Testing: Coverage.py, pytest, mutation testing
+
 Architecture: Graphviz, manual tracing, whiteboard sessions
+
 Refactoring: IDE hints, gut feelings, Stack Overflow
+
 Each tool gave me fragmented insights, but none understood the big picture. I wanted something that could:
 
 Think holistically about my codebase like a senior architect
+
 Connect the dots between security, performance, and design
+
 Generate actual fixes, not just warnings
+
 Learn and adapt to my team's specific patterns
+
 So I built Codebase Swarm—a team of AI agents that collaborate to give you complete codebase intelligence in one place.
 
 ## What is Codebase Swarm?
