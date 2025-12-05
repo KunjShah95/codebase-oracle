@@ -13,6 +13,10 @@ class SwarmConfig:
         self.openai_api_key = os.getenv("OPENAI_API_KEY", "")
         self.github_token = os.getenv("GITHUB_TOKEN", "")
         self.github_username = os.getenv("GITHUB_USERNAME", "")
+        # Ollama config: host (e.g. http://127.0.0.1:11434) and model name
+        self.ollama_enabled = os.getenv("OLLAMA_ENABLED", "false").lower() in ("1", "true", "yes")
+        self.ollama_host = os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434")
+        self.ollama_model = os.getenv("OLLAMA_MODEL", "gpt-4o-mini")
         self.model = os.getenv("OPENAI_MODEL", "gpt-4-turbo")
         self.temperature = float(os.getenv("OPENAI_TEMPERATURE", "0.7"))
         self.max_tokens = int(os.getenv("OPENAI_MAX_TOKENS", "2000"))
