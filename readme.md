@@ -106,6 +106,46 @@ Solution: Refactorer Agent generates ready-to-apply patches with before/after co
 
 ## Architecture
 
+## Supported Languages
+
+Codebase Swarm includes built-in parsers and scaffolding for multiple languages. Current lightweight supported languages:
+
+- **Python** (fully implemented AST parsing)
+- **JavaScript / JSX** (heuristic parser stub; recommend integrating tree-sitter or esprima for production)
+- **Go** (heuristic parser stub)
+
+### Broad language support
+
+The project now includes a generic, heuristic parser that provides basic coverage across many languages (Java, Kotlin, C#, PHP, Ruby, Rust, C/C++, Swift, Scala, Perl, and more). Heuristic parsers can detect simple function and class declarations but are not a substitute for full AST-based parsing.
+
+For production-grade, accurate parsing across all languages, integrate Tree-sitter or language-specific AST tools. We provide a clear hook: add a parser under `swarm/tools/parsers/` implementing the `BaseParser` interface and call `register_parser('<language>', parser_instance)`.
+
+Optional: to enable Tree-sitter parsing, install a Python tree-sitter package and configure compiled language libraries. Example (not included):
+
+```bash
+pip install tree_sitter
+# then build language bundles per Tree-sitter docs
+```
+
+### Tree-sitter scaffold
+
+The repository now includes a Tree-sitter integration scaffold at `swarm/tools/parsers/tree_sitter_parser.py`.
+
+- It will register a `tree_sitter` parser automatically if the `tree_sitter` Python package is installed and a compiled languages bundle is available (see `TREE_SITTER_LANG_DIR` env var or `vendor/tree_sitter_languages.so`).
+- The scaffold is intentionally minimal — extend it to load specific `Language` objects and map file extensions to those languages for accurate AST queries.
+
+Example quick-start:
+
+```bash
+pip install tree_sitter
+# Build a combined language bundle (see Tree-sitter docs) and export:
+export TREE_SITTER_LANG_DIR=/path/to/compiled/bundle
+
+# Then run the analyzer; CodeParser will prefer tree-sitter when available.
+```
+
+To add a new language parser, implement `swarm/tools/parsers/<your_parser>.py` following the `BaseParser` interface and register it via `swarm/tools/parsers/__init__.py` using `register_parser(name, parser_instance)`.
+
 ```mermaid
 graph TD
     A[User CLI/Streamlit] --> B[Swarm Orchestrator];

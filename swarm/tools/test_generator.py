@@ -2,6 +2,7 @@ import re
 from typing import Dict, List, Any
 
 class TestGenerator:
+    __test__ = False
     def __init__(self):
         self.test_templates = {
             "exception": """
