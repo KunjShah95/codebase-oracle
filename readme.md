@@ -2,492 +2,459 @@
 
 ![Codebase Swarm Banner](https://img.shields.io/badge/Codebase-Swarm-orange?style=for-the-badge&logo=python)
 
-## A Multi-Agent AI System for Comprehensive Code Analysis
+## Production-Grade Multi-Agent AI Code Analysis
 
-[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
-[![OpenAI](https://img.shields.io/badge/OpenAI-412991?logo=openai&logoColor=white)](https://openai.com/)
+[![LangGraph](https://img.shields.io/badge/LangGraph-0.2+-blue?logo=langchain)](https://langchain-ai.github.io/langgraph/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi)](https://fastapi.tiangolo.com/)
+[![CI](https://github.com/KunjShah01/codebase-swarm/actions/workflows/ci.yml/badge.svg)](https://github.com/KunjShah01/codebase-swarm/actions)
 
-[Quick Start](#quick-start)
-• [Features](#key-features)
-• [Architecture](#architecture)
-• [Usage Examples](#usage-examples)
- • [Contributing](#contributing)
+[Quick Start](#quick-start) | [Features](#features) | [Architecture](#architecture) | [API](#api) | [Eval Pipeline](#evaluation-pipeline) | [Contributing](#contributing)
 
 ---
 
 ## Table of Contents
 
-- [Why I Created This](#why-i-created-this)
-- [What is Codebase Swarm?](#what-is-codebase-swarm)
-- [Problems It Solves](#problems-it-solves)
+- [Why This Project](#why-this-project)
+- [What Makes This Different](#what-makes-this-different)
 - [Key Features](#key-features)
 - [Architecture](#architecture)
 - [Installation](#installation)
 - [Quick Start](#quick-start)
-- [Usage Examples](#usage-examples)
-- [The Agents](#the-agents)
-- [Sample Output](#sample-output)
-- [Advanced Configuration](#advanced-configuration)
-- [Roadmap](#roadmap)
+- [API Reference](#api-reference)
+- [Evaluation Pipeline](#evaluation-pipeline)
+- [Observability](#observability)
+- [Guardrails](#guardrails)
+- [Configuration](#configuration)
 - [Contributing](#contributing)
 - [License](#license)
 
-## Why I Created This
+## Why This Project
 
-As a developer, I was tired of juggling 10 different tools to understand my codebase:
+Most code analysis tools give you fragmented insights. Codebase Swarm deploys a team of specialized AI agents that collaborate to give you complete codebase intelligence:
 
-Security: Bandit, Snyk, Semgrep
+- **Security Agent** finds vulnerabilities and generates proof-of-concept exploits
+- **Performance Agent** predicts bottlenecks and estimates RPS limits
+- **Tester Agent** identifies coverage gaps and generates missing tests
+- **Architect Agent** maps call graphs and detects circular dependencies
+- **Refactorer Agent** auto-generates fixes for all identified issues
 
-Performance: Profilers, linters, manual code review
+Unlike traditional static analysis, Codebase Swarm uses **LLM + AST parsing + graph analysis** to understand intent, not just syntax.
 
-Testing: Coverage.py, pytest, mutation testing
+## What Makes This Different (2026 Standards)
 
-Architecture: Graphviz, manual tracing, whiteboard sessions
+This project follows 2026 AI engineering production standards:
 
-Refactoring: IDE hints, gut feelings, Stack Overflow
-
-Each tool gave me fragmented insights, but none understood the big picture. I wanted something that could:
-
-Think holistically about my codebase like a senior architect
-
-Connect the dots between security, performance, and design
-
-Generate actual fixes, not just warnings
-
-Learn and adapt to my team's specific patterns
-
-So I built Codebase Swarm—a team of AI agents that collaborate to give you complete codebase intelligence in one place.
-
-## What is Codebase Swarm?
-
-Codebase Swarm is a multi-agent AI system that analyzes your codebase using specialized AI agents working together. Think of it as hiring a team of expert consultants (security auditor, performance engineer, test architect, etc.) who:
-
-Collaborate to solve complex problems
-Specialize in their domain but understand the big picture
-Generate actionable fixes with proof-of-concept exploits
-Visualize your architecture in real-time
-Predict issues before they hit production
-Unlike traditional static analysis tools, Codebase Swarm uses LLMs + AST parsing + Graph analysis to understand intent, not just syntax.
-
-## Problems It Solves
-
-1. "I have 50 security warnings, which ones actually matter?"
-Problem: Traditional tools flood you with false positives.
-
-Solution: Security Agent generates proof-of-concept exploits and ranks by actual risk, not just pattern matching.
-
-2."Will this code scale to 1000 RPS?"
-Problem: Performance issues only appear in production.
-
-Solution: Performance Agent simulates load and predicts bottlenecks with estimated RPS limits.
-
-3."What tests should I write?"
-Problem: 40% test coverage, but which 40% matters?
-
-Solution: Tester Agent maps critical paths and generates targeted tests for untested error handling.
-
-4."If I change this function, what breaks?"
-Problem: Fear of refactoring due to unknown dependencies.
-
-Solution: Architect Agent builds a call graph and shows exact impact of changes.
-
-5."How do I fix this vulnerability?"
-Problem: Tools tell you what's wrong, but not how to fix it.
-
-Solution: Refactorer Agent generates ready-to-apply patches with before/after code.
+| Feature | Why It Matters |
+|---------|---------------|
+| **LangGraph orchestration** | Stateful, graph-based agent workflows with parallel execution |
+| **LLM-powered analysis** | Agents use GPT-4 alongside regex for deeper understanding |
+| **Eval pipeline** | Automated detection accuracy, precision/recall, and report quality scoring |
+| **Observability** | Structured logging + LangSmith tracing for production monitoring |
+| **Guardrails** | PII detection, input validation, output sanitization |
+| **FastAPI async API** | Production-ready REST endpoint with rate limiting |
+| **pyproject.toml** | Modern Python packaging (hatchling, Python 3.11+) |
+| **CI/CD** | GitHub Actions with lint, type check, test matrix, and security scan |
 
 ## Key Features
 
-| Feature | Description | Impact |
-|---------|-------------|--------|
-| 🔒 Security Agent | Finds SQLi, XSS, hardcoded secrets with exploits | Prevents breaches before deployment |
-| ⚡ Performance Agent | Predicts RPS limits, detects N+1 queries, blocking calls | Scales confidently |
-| 🧪 Tester Agent | Identifies coverage gaps, generates missing tests | Reaches 80%+ coverage efficiently |
-| 🏗️ Architect Agent | Maps call graphs, detects circular dependencies | Refactors safely |
-| 🔧 Refactorer Agent | Auto-generates patches for all issues | Fixes in minutes, not hours |
-| 🕸️ Interactive Graphs | D3.js call graph with clickable nodes | Visualize architecture |
-| 📊 Risk Scoring | 0-10 risk scores per category | Prioritize work |
-| 📝 Git Integration | Analyzes commit history, generates patches | Seamless workflow |
-| 🎯 Custom Rules | YAML-based architecture rules | Enforce team standards |
-| 🌐 Multi-language | Python + extendable to JS/TS, Go, Rust | Polyglot support |
+### Analysis Capabilities
+
+| Agent | What It Does | Output |
+|-------|-------------|--------|
+| Security | SQLi, XSS, hardcoded secrets, command injection, path traversal | CVE-style reports with PoC exploits |
+| Performance | N+1 queries, blocking calls, nested loops, memory issues | RPS predictions with optimization patches |
+| Tester | Coverage gap analysis, missing test generation | Test skeletons with 80%+ coverage path |
+| Architect | Call graphs, circular dependencies, architecture violations | Mermaid diagrams with recommendations |
+| Refactorer | Auto-generates patches for all issues | Git-ready diffs with before/after |
+
+### Production Features
+
+- **Eval Pipeline**: Automated accuracy scoring (precision, recall, F1) against known vulnerabilities
+- **Observability**: Structured logging with `structlog`, LangSmith tracing integration
+- **Guardrails**: PII detection, input validation, output sanitization
+- **FastAPI API**: Async REST endpoint for integration into CI/CD pipelines
+- **Parallel Execution**: Security and Performance agents run concurrently via LangGraph
 
 ## Architecture
 
-## Supported Languages
-
-Codebase Swarm includes built-in parsers and scaffolding for multiple languages. Current lightweight supported languages:
-
-- **Python** (fully implemented AST parsing)
-- **JavaScript / JSX** (heuristic parser stub; recommend integrating tree-sitter or esprima for production)
-- **Go** (heuristic parser stub)
-
-### Broad language support
-
-The project now includes a generic, heuristic parser that provides basic coverage across many languages (Java, Kotlin, C#, PHP, Ruby, Rust, C/C++, Swift, Scala, Perl, and more). Heuristic parsers can detect simple function and class declarations but are not a substitute for full AST-based parsing.
-
-For production-grade, accurate parsing across all languages, integrate Tree-sitter or language-specific AST tools. We provide a clear hook: add a parser under `swarm/tools/parsers/` implementing the `BaseParser` interface and call `register_parser('<language>', parser_instance)`.
-
-Optional: to enable Tree-sitter parsing, install a Python tree-sitter package and configure compiled language libraries. Example (not included):
-
-```bash
-pip install tree_sitter
-# then build language bundles per Tree-sitter docs
-```
-
-### Tree-sitter scaffold
-
-The repository now includes a Tree-sitter integration scaffold at `swarm/tools/parsers/tree_sitter_parser.py`.
-
-- It will register a `tree_sitter` parser automatically if the `tree_sitter` Python package is installed and a compiled languages bundle is available (see `TREE_SITTER_LANG_DIR` env var or `vendor/tree_sitter_languages.so`).
-- The scaffold is intentionally minimal — extend it to load specific `Language` objects and map file extensions to those languages for accurate AST queries.
-
-Example quick-start:
-
-```bash
-pip install tree_sitter
-# Build a combined language bundle (see Tree-sitter docs) and export:
-export TREE_SITTER_LANG_DIR=/path/to/compiled/bundle
-
-# Then run the analyzer; CodeParser will prefer tree-sitter when available.
-```
-
-To add a new language parser, implement `swarm/tools/parsers/<your_parser>.py` following the `BaseParser` interface and register it via `swarm/tools/parsers/__init__.py` using `register_parser(name, parser_instance)`.
-
 ```mermaid
 graph TD
-    A[User CLI/Streamlit] --> B[Swarm Orchestrator];
+    A[FastAPI / CLI] --> B[LangGraph Orchestrator];
     B --> C[Architect Agent];
     B --> D[Security Agent];
     B --> E[Performance Agent];
-    B --> F[Tester Agent];
-    B --> G[Refactorer Agent];
     
-    C --> H[Call Graph Builder];
-    C --> I[Import Analyzer];
+    C --> F[Code Parser];
+    C --> G[Call Graph Builder];
     
-    D --> J[Security Scanner];
-    D --> K[Exploit Generator];
+    D --> H[Regex Scanner];
+    D --> I[LLM Analysis];
     
-    E --> L[Performance Analyzer];
-    E --> M[Complexity Profiler];
+    E --> J[Static Analyzer];
+    E --> K[LLM Analysis];
     
-    F --> N[Test Generator];
-    F --> O[Coverage Analyzer];
+    C --> L[Shared State];
+    D --> L;
+    E --> L;
     
-    G --> P[Patch Generator];
-    G --> Q[AST Transformer];
+    L --> M[Tester Agent];
+    M --> N[Refactorer Agent];
+    N --> O[Synthesizer Node];
+    O --> P[Report + Eval Pipeline];
     
-    H --> R[Shared State];
-    J --> R;
-    L --> R;
-    N --> R;
-    P --> R;
-    
-    R --> S[Final Report];
-    P --> T[fixes.patch];
+    P --> Q[Guardrails];
+    Q --> R[Sanitized Output];
     
     style A fill:#f9f,stroke:#333,stroke-width:2px
     style B fill:#bbf,stroke:#333,stroke-width:2px
-    style S fill:#bfb,stroke:#333,stroke-width:2px
+    style P fill:#bfb,stroke:#333,stroke-width:2px
 ```
+
+### Agent Execution Flow
+
+```mermaid
+graph LR
+    Start --> Architect;
+    Architect --> Security;
+    Architect --> Performance;
+    Security --> Tester;
+    Performance --> Tester;
+    Tester --> Refactorer;
+    Refactorer --> Synthesizer;
+    Synthesizer --> End;
+    
+    style Security fill:#ffcccc
+    style Performance fill:#ffcccc
+    style Synthesizer fill:#ccffcc
+```
+
+Security and Performance run **in parallel** after Architect completes.
 
 ## Installation
 
-### Option 1: From PyPI (Recommended)
-
-```bash
-pip install codebase-swarm
-```
-
-### Option 2: From Source
+### From Source (Recommended)
 
 ```bash
 git clone https://github.com/KunjShah01/codebase-swarm.git
 cd codebase-swarm
-pip install -r requirements.txt
-python setup.py install
+pip install -e ".[all]"
 ```
 
-### Option 3: Docker
+### With API Support
+
+```bash
+pip install -e ".[api]"
+```
+
+### Docker
 
 ```bash
 docker pull KunjShah01/codebase-swarm:latest
-docker run -v $(pwd):/code KunjShah01/codebase-swarm /code
+docker run -v $(pwd):/code -e OPENAI_API_KEY=sk-... KunjShah01/codebase-swarm /code
 ```
 
 ## Quick Start
 
-### 30-Second Test
-
-```bash
-# Run on the included sample project
-swarm examples/sample_project --output report.md
-
-# Apply fixes automatically
-swarm examples/sample_project --apply-fixes
-```
-
-### 2-Minute Deep Dive
-
-```bash
-# Interactive CLI with beautiful UI
-swarm --mode interactive
-
-# Or launch Streamlit dashboard
-streamlit run streamlit_app.py
-```
-
-## Usage Examples
-
-### CLI Mode
+### CLI Analysis
 
 ```bash
 # Basic analysis
 swarm /path/to/your/project
 
 # Save report
-swarm /path/to/project -o security_report.md
+swarm /path/to/project -o report.md
 
-# Security only
-swarm /path/to/project --agents security
-
-# Auto-fix critical issues
-swarm /path/to/project --apply-fixes --severity critical
-```
-
-### Streamlit Mode
-
-```bash
-# Launch web interface
-streamlit run streamlit_app.py -- --target /path/to/project
+# Interactive mode
+swarm --mode interactive
 ```
 
 ### Python API
 
 ```python
-from swarm.orchestrator import SwarmOrchestrator
-from swarm.models import Task
+from swarm import LangGraphOrchestrator, Task
 
-# Initialize
-orchestrator = SwarmOrchestrator()
-
-# Create task
-task = Task(
-    description="Find security issues in auth module",
-    target="src/auth.py"
-)
-
-# Run analysis
+orchestrator = LangGraphOrchestrator()
+task = Task(description="Analyze security", target="src/auth.py")
 result = orchestrator.solve(task)
 
-# Access results
+print(result["report"])
 print(f"Found {len(result['security']['vulnerabilities'])} vulnerabilities")
-print(f"Generated {len(result['fixes']['fixes'])} fixes")
 ```
 
-## The Agents
+### REST API
 
-### 🔒 Security Agent
+```bash
+# Start the server
+python -m swarm.api
 
-Expertise: OWASP Top 10, cryptography, secure coding  
-Tools: Static analyzer, pattern matcher, exploit generator  
-Output: CVE-style reports with PoC exploits
+# Analyze a project
+curl -X POST http://localhost:8000/analyze \
+  -H "Content-Type: application/json" \
+  -d '{"target": "/path/to/project"}'
+```
+
+### Run Eval Pipeline
 
 ```python
-# Example: Finds and exploits SQL injection
-vulnerability = {
-    "type": "SQL Injection",
-    "cwe": "CWE-89",
-    "severity": "critical",
-    "exploit": {
-        "payload": "' OR '1'='1'; DROP TABLE users; --",
-        "impact": "Complete database compromise",
-        "proof_of_concept": "python exploit.py --url http://target.com/login"
-    }
+from swarm import EvalRunner, LangGraphOrchestrator, Task
+
+orchestrator = LangGraphOrchestrator()
+task = Task(description="Full analysis", target="examples/sample_project")
+result = orchestrator.solve(task)
+
+eval_runner = EvalRunner()
+eval_results = eval_runner.run_all(result)
+
+print(f"Pass rate: {eval_results['overall_pass_rate']}")
+for suite in eval_results["suites"]:
+    print(f"  {suite['suite']}: {suite['pass_rate']:.0%}")
+```
+
+## API Reference
+
+### `POST /analyze`
+
+Run full codebase analysis.
+
+**Request:**
+```json
+{
+  "target": "/path/to/project",
+  "agents": ["security", "performance"],
+  "apply_fixes": false,
+  "output_format": "markdown"
 }
 ```
 
-### ⚡ Performance Agent
-
-Expertise: Algorithms, concurrency, database optimization  
-Tools: Profiler, complexity analyzer, load simulator  
-Output: RPS predictions with optimization patches
-
-```python
-# Example: Predicts scaling limit
-prediction = {
-    "estimated_rps": 500,
-    "bottleneck_at": "3 critical bottlenecks",
-    "failure_mode": "Database connection pool exhaustion",
-    "scaling_limit": "Will fail at ~1000 RPS"
+**Response:**
+```json
+{
+  "status": "completed",
+  "report": "# Analysis Report\n...",
+  "security": {
+    "vulnerabilities": [...],
+    "risk_score": 7.5
+  },
+  "performance": {
+    "bottlenecks": [...],
+    "predictions": {"estimated_rps": 500}
+  },
+  "eval_results": {
+    "overall_pass_rate": 0.85,
+    "suites": [...]
+  }
 }
 ```
 
-### 🧪 Tester Agent
+### `GET /health`
 
-Expertise: TDD, pytest, test doubles  
-Tools: Coverage analyzer, test generator, mutation tester  
-Output: Missing tests with 80%+ coverage path
+Health check with LLM availability status.
+
+### `GET /metrics`
+
+Pipeline performance metrics (timing, token usage, errors).
+
+## Evaluation Pipeline
+
+The eval pipeline automatically scores analysis quality:
+
+### Security Detection Eval
+- **Precision**: What fraction of detected vulnerabilities are real
+- **Recall**: What fraction of known vulnerabilities were detected
+- **F1 Score**: Harmonic mean of precision and recall
+- **Severity Accuracy**: Are severity levels correct
+- **False Positive Rate**: Are we flagging too many false positives
+
+### Performance Detection Eval
+- **Detection Recall**: Are known performance issues found
+
+### Report Quality Eval
+- **Section Coverage**: Does report include all required sections
+- **Content Richness**: Does report have code blocks, bullet points, numbers
+- **Report Length**: Is report substantive enough
+
+### Known Vulnerability Ground Truth
+
+Eval uses ground truth from `examples/sample_project/`:
+
+| File | Known Vulnerabilities |
+|------|----------------------|
+| `auth.py` | SQL Injection (CWE-89), XSS (CWE-79) |
+| `payment.py` | SQL Injection (CWE-89), Hardcoded API Key (CWE-798) |
+
+## Observability
+
+### Structured Logging
 
 ```python
-# Example: Generates missing test
-generated_test = """
-def test_process_payment_raises_on_invalid_amount():
-    with pytest.raises(ValueError):
-        process_payment(user_id=1, amount=-100)
-"""
+from swarm.observability import setup_logging
+
+setup_logging(log_level="INFO", json_output=True)
 ```
 
-### 🏗️ Architect Agent
+Logs include: agent name, step, duration, result keys, errors.
 
-Expertise: Design patterns, clean architecture, scalability  
-Tools: Call graph builder, import analyzer, dependency mapper
+### LangSmith Tracing
 
-```mermaid
-graph TD
-    A[API Layer] --> B[Service Layer];
-    B --> C[Database Layer];
-    A -.-> C;  # Violation!
+```bash
+export LANGCHAIN_TRACING_V2=true
+export LANGCHAIN_API_KEY=your-key
+export LANGCHAIN_PROJECT=codebase-swarm
 ```
 
-### 🔧 Refactorer Agent
+### Metrics
 
-Expertise: Refactoring, code style, modern Python  
-Tools: AST transformer, code generator, patch applier  
-Output: Git-ready patches with before/after
+```python
+from swarm.observability import metrics
 
-```diff
-- query = f"SELECT * FROM users WHERE id = {user_id}"
-+ query = "SELECT * FROM users WHERE id = ?"
-+ cursor.execute(query, (user_id,))
+metrics.record_agent_timing("security", 150.5)
+metrics.record_tokens(2000)
+print(metrics.get_summary())
 ```
 
-## Sample Output
+## Guardrails
 
-### CLI Report
+### Input Validation
+- Path traversal detection
+- Secrets file blocking (.env, credentials.json, id_rsa)
+- Code size limits (500KB max)
+- PII detection in code input
 
-```text
-🐝 CODEBASE SWARM ANALYSIS
-═══════════════════════════════════════════════════════════
+### Output Sanitization
+- PII masking in reports (emails, SSNs, AWS keys, etc.)
+- Harmful content filtering
+- Secrets removal from output
 
-🏗️ Architecture: 47 functions, 12 classes
-🔒 Security: 3 critical, 5 high, 2 medium vulnerabilities
-⚡ Performance: 2 critical bottlenecks (estimated RPS: 500)
-🧪 Testing: 45% coverage, 8 test gaps identified
-🔧 Fixes: 18 auto-generated patches ready
+```python
+from swarm import GuardrailPipeline
 
-🚨 CRITICAL ISSUES:
-   • SQL Injection in auth.py:42
-   • Blocking call in payment.py:67
-   • N+1 query in orders.py:23
-
-📊 Risk Score: 7.2/10 (High Risk)
+gp = GuardrailPipeline()
+result = gp.validate_input("src/auth.py", code_content)
+if not result.passed:
+    print(f"Violations: {result.violations}")
 ```
 
-### Streamlit Dashboard
+## Configuration
 
-```diff
-diff --git a/src/auth.py b/src/auth.py
---- a/src/auth.py
-+++ b/src/auth.py
-@@ -42,7 +42,8 @@ def authenticate(username, password):
--    query = f"SELECT * FROM users WHERE username = '{username}'"
--    result = db.execute(query)
-+    query = "SELECT * FROM users WHERE username = ?"
-+    result = db.execute(query, (username,))
-     
-     if result:
-         return User(**result)
+### Environment Variables
+
+```bash
+# LLM (required)
+export OPENAI_API_KEY="sk-..."
+
+# Optional: Ollama for local LLM
+export OLLAMA_ENABLED=true
+export OLLAMA_HOST=http://127.0.0.1:11434
+export OLLAMA_MODEL=qwen3:30b
+
+# Observability
+export LANGCHAIN_TRACING_V2=true
+export LANGCHAIN_API_KEY="ls-..."
+
+# Model selection
+export OPENAI_MODEL="gpt-4o"
 ```
 
-## Advanced Configuration
-
-### Custom Rules (swarm.yaml)
+### Custom Rules (rules.yaml)
 
 ```yaml
-# Architecture rules
 architecture:
   forbidden_patterns:
     - pattern: "api/.*\\.py"
       forbidden_imports: ["database", "models"]
       severity: "error"
-  
   max_function_length: 50
-  max_class_methods: 10
 
-# Security rules
 security:
   custom_vulnerabilities:
     - name: "Internal API Key"
       pattern: 'internal_api_key\s*=\s*["\'][^"\']+["\']'
       severity: "high"
-
-# Performance thresholds
-performance:
-  max_complexity: 10
-  min_rps_threshold: 1000
 ```
 
-### Environment Variables
+## Project Structure
 
-```bash
-export OPENAI_API_KEY="sk-..."
-export SWARM_CONFIG="swarm.yaml"
-export SWARM_OUTPUT_DIR="./reports"
-export SWARM_AUTO_APPLY="false"
+```
+codebase-swarm/
+├── swarm/
+│   ├── __init__.py              # Public API exports
+│   ├── config.py                # Pydantic-settings config
+│   ├── models.py                # Pydantic v2 data models
+│   ├── orchestrator.py          # Legacy sequential orchestrator
+│   ├── orchestrator_langgraph.py # LangGraph stateful orchestrator
+│   ├── evals.py                 # Evaluation pipeline
+│   ├── guardrails.py            # Safety and PII detection
+│   ├── observability.py         # Logging, tracing, metrics
+│   ├── api.py                   # FastAPI REST server
+│   ├── agents/
+│   │   ├── base_agent.py
+│   │   ├── architect.py
+│   │   ├── security.py          # LLM + regex hybrid
+│   │   ├── performance.py       # LLM + regex hybrid
+│   │   ├── tester.py
+│   │   └── refactorer.py
+│   ├── llms/
+│   │   ├── llm_provider.py
+│   │   └── ollama_client.py
+│   └── tools/
+│       ├── code_parser.py
+│       ├── call_graph.py
+│       ├── security_scanner.py
+│       ├── performance_analyzer.py
+│       ├── test_generator.py
+│       └── parsers/
+├── tests/
+│   ├── test_security_agent.py
+│   ├── test_performance_agent.py
+│   ├── test_guardrails.py
+│   ├── test_evals.py
+│   ├── test_observability.py
+│   └── test_config_models.py
+├── examples/
+│   └── sample_project/           # Known vulnerable code for eval ground truth
+├── .github/workflows/ci.yml     # CI/CD pipeline
+├── pyproject.toml                # Modern Python packaging
+├── requirements.txt
+└── README.md
 ```
 
 ## Roadmap
 
-Q2 2025  
-GitHub Action - Automated PR comments  
-VS Code Extension - Real-time analysis in IDE  
-JavaScript/TypeScript Support - Full AST parsing  
-Enterprise SSO - SAML/OAuth integration  
+### v0.2.0 (Current)
+- [x] LangGraph orchestration
+- [x] LLM-powered analysis
+- [x] Eval pipeline
+- [x] Observability (structlog + LangSmith)
+- [x] Guardrails (PII, input validation)
+- [x] FastAPI async API
+- [x] pyproject.toml packaging
+- [x] Comprehensive test suite
+- [x] GitHub Actions CI/CD
 
-Q3 2025  
-Machine Learning Model - Custom bug prediction  
-Cloud Cost Estimator - AWS/GCP cost analysis  
-Interactive Playground - Fix vulnerabilities in-browser  
-Team Dashboard - Organization-wide metrics  
-
-Q4 2025  
-Self-Healing Mode - Auto-fix on commit  
-Multi-repo Analysis - Microservices architecture view  
-Custom Agent SDK - Build your own agents  
-Enterprise Edition - On-premise deployment  
+### v0.3.0 (Next)
+- [ ] Hybrid RAG with reranking for code context
+- [ ] GitHub Action for PR comments
+- [ ] VS Code extension
+- [ ] Multi-repo analysis
+- [ ] Custom agent SDK
 
 ## Contributing
 
-We love contributions! Here's how to help:
-
-### Quick Start for Contributors
-
 ```bash
-git clone https://github.com/KunjShah01/codebase-swarm.git
-cd codebase-swarm
-pip install -r requirements-dev.txt
-pre-commit install
-```
+# Install dev dependencies
+pip install -e ".[dev]"
 
-### Adding a New Agent
+# Run tests
+pytest tests/ -v
 
-```python
-# Create swarm/agents/custom_agent.py
-from swarm.agents.base_agent import BaseAgent
+# Run linting
+ruff check swarm/
+ruff format swarm/
 
-class CustomAgent(BaseAgent):
-    def execute(self, task, context):
-        # Your logic here
-        return {"custom_metric": 42}
-```
-
-### Running Tests
-
-```bash
-pytest tests/ --cov=swarm --cov-report=html
+# Type checking
+mypy swarm/ --ignore-missing-imports
 ```
 
 ## License
@@ -496,19 +463,9 @@ MIT License - see [LICENSE](LICENSE) file for details.
 
 ## Acknowledgments
 
-OpenAI - GPT-4 for agent intelligence  
-Tree-sitter - Blazing-fast AST parsing  
-Rich - Beautiful CLI interfaces  
-Streamlit - Interactive dashboards  
-All contributors - Making this better every day
-
-## Support
-
-Discord: Join our community  
-GitHub Issues: Report bugs  
-Documentation: Full docs  
-Email: [kunjkshahdeveloper@gmail.com](mailto:kunjkshahdeveloper@gmail.com)
-
-## About
-
-Because your codebase deserves a team of experts
+- [LangChain](https://github.com/langchain-ai/langchain) - LLM framework
+- [LangGraph](https://github.com/langchain-ai/langgraph) - Stateful agent orchestration
+- [FastAPI](https://github.com/tiangolo/fastapi) - Async API framework
+- [Pydantic](https://github.com/pydantic/pydantic) - Data validation
+- [Rich](https://github.com/Textualize/rich) - Beautiful CLI output
+- [structlog](https://github.com/hynek/structlog) - Structured logging

@@ -1,0 +1,191 @@
+name: Codebase Swarm PR Analysis
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+env:
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  analyze-pr:
+    name: Analyze PR Changes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install dependencies
+        run: pip install -e ".[dev]"
+
+      - name: Get changed files
+        id: changed
+        run: |
+          FILES=$(git diff --name-only --diff-filter=ACM ${{ github.event.pull_request.base.sha }} ${{ github.event.pull_request.head.sha }} | grep -E '\.(py|js|ts|go|rs|java)$' | head -20 || true)
+          echo "files<<EOF" >> $GITHUB_OUTPUT
+          echo "$FILES" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+          echo "count=$(echo "$FILES" | grep -c . || echo 0)" >> $GITHUB_OUTPUT
+
+      - name: Run Codebase Swarm Analysis
+        if: steps.changed.outputs.count != '0'
+        id: analysis
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: gpt-4o
+        run: |
+          python -c "
+          import json, sys, os
+          from swarm.models import Task
+          from swarm.orchestrator_langgraph import LangGraphOrchestrator
+          from swarm.evals import EvalRunner
+
+          files = '''${{ steps.changed.outputs.files }}'''.strip().split('\n')
+          files = [f for f in files if f.strip()]
+
+          if not files:
+              print('No analyzable files changed')
+              sys.exit(0)
+
+          orchestrator = LangGraphOrchestrator()
+          all_findings = []
+
+          for filepath in files:
+              if not os.path.exists(filepath):
+                  continue
+              try:
+                  task = Task(description=f'Analyze {filepath}', target=filepath)
+                  result = orchestrator.solve(task)
+                  vulns = result.get('security', {}).get('vulnerabilities', [])
+                  bottlenecks = result.get('performance', {}).get('bottlenecks', [])
+                  eval_results = EvalRunner().run_all(result)
+
+                  if vulns or bottlenecks:
+                      all_findings.append({
+                          'file': filepath,
+                          'vulnerabilities': vulns,
+                          'bottlenecks': bottlenecks,
+                          'eval_pass_rate': eval_results.get('overall_pass_rate', 0),
+                      })
+              except Exception as e:
+                  print(f'Warning: Analysis failed for {filepath}: {e}', file=sys.stderr)
+
+          # Write findings to file for the comment step
+          with open('swarm_findings.json', 'w') as f:
+              json.dump(all_findings, f)
+
+          print(f'Analysis complete: {len(all_findings)} files with findings')
+          "
+
+      - name: Build PR Comment
+        if: steps.changed.outputs.count != '0'
+        id: comment
+        run: |
+          python -c "
+          import json
+
+          try:
+              with open('swarm_findings.json') as f:
+                  findings = json.load(f)
+          except FileNotFoundError:
+              findings = []
+
+          lines = ['## 🐝 Codebase Swarm Analysis\n']
+
+          if not findings:
+              lines.append('✅ **No security or performance issues found** in changed files.\n')
+          else:
+              total_v = sum(len(f['vulnerabilities']) for f in findings)
+              total_p = sum(len(f['bottlenecks']) for f in findings)
+              lines.append(f'⚠️ Found **{total_v} vulnerabilities** and **{total_p} performance issues**\n')
+
+              for finding in findings:
+                  lines.append(f\"### \`{finding['file']}\`\n\")
+
+                  for v in finding.get('vulnerabilities', []):
+                      emoji = {'critical': '🔴', 'high': '🟠', 'medium': '🟡', 'low': '🟢'}.get(v['severity'], '⚪')
+                      lines.append(f\"- {emoji} **{v['severity'].upper()}** {v['type']}: {v.get('explanation', '')}\")
+
+                  for b in finding.get('bottlenecks', []):
+                      emoji = {'critical': '🔴', 'high': '🟠', 'medium': '🟡', 'low': '🟢'}.get(b['severity'], '⚪')
+                      lines.append(f\"- {emoji} **{b['severity'].upper()}** {b['type']}: {b.get('recommendation', '')}\")
+
+                  lines.append('')
+
+                  eval_rate = finding.get('eval_pass_rate', 0)
+                  if eval_rate:
+                      lines.append(f'📊 Eval score: {eval_rate:.0%}\n')
+
+          lines.extend([
+              '---',
+              '*Powered by [Codebase Swarm](https://github.com/KunjShah01/codebase-swarm)*',
+          ])
+
+          comment = '\n'.join(lines)
+
+          with open('pr_comment.md', 'w') as f:
+              f.write(comment)
+
+          print(f'Comment built: {len(comment)} chars')
+          "
+
+      - name: Find existing comment
+        if: steps.changed.outputs.count != '0'
+        uses: peter-evans/find-comment@v3
+        id: find_comment
+        with:
+          issue-number: ${{ github.event.pull_request.number }}
+          comment-author: 'github-actions[bot]'
+          body-includes: '<!-- codebase-swarm-analysis -->'
+
+      - name: Create or update comment
+        if: steps.changed.outputs.count != '0'
+        uses: peter-evans/create-or-update-comment@v4
+        with:
+          comment-id: ${{ steps.find_comment.outputs.comment-id }}
+          issue-number: ${{ github.event.pull_request.number }}
+          body: |
+            <!-- codebase-swarm-analysis -->
+            ${{ steps.comment.outputs.body }}
+          edit-mode: replace
+
+      - name: Fail on critical findings
+        if: steps.changed.outputs.count != '0'
+        run: |
+          python -c "
+          import json, sys
+          try:
+              with open('swarm_findings.json') as f:
+                  findings = json.load(f)
+          except FileNotFoundError:
+              sys.exit(0)
+
+          critical = sum(
+              1 for f in findings
+              for v in f.get('vulnerabilities', [])
+              if v.get('severity') == 'critical'
+          )
+
+          if critical > 0:
+              print(f'::error::Found {critical} critical security vulnerabilities')
+              sys.exit(1)
+
+          print('No critical findings - PR check passed')
+          "
+
+      - name: Upload SARIF
+        if: steps.changed.outputs.count != '0' && always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: swarm_findings.json
+          category: codebase-swarm
+        continue-on-error: true

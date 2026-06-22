@@ -1,0 +1,80 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "repochat"
+version = "1.0.0"
+description = "Chat with any GitHub repo — clone, index, and ask questions in natural language"
+readme = "readme.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [
+    { name = "Kunj Shah", email = "kunjkshahdeveloper@gmail.com" }
+]
+keywords = ["github", "chat", "codebase", "rag", "llm", "code-analysis"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "streamlit>=1.35.0",
+    "pydantic>=2.0.0",
+    "pydantic-settings>=2.0.0",
+    "python-dotenv>=1.0.0",
+    "sqlalchemy>=2.0.0",
+    "aiosqlite>=0.20.0",
+    "chromadb>=0.5.0",
+    "sentence-transformers>=3.0.0",
+    "requests>=2.31.0",
+    "gitpython>=3.1.0",
+    "httpx>=0.27.0",
+    "openai>=1.30.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=5.0.0",
+    "ruff>=0.5.0",
+    "mypy>=1.10.0",
+    "pre-commit>=3.7.0",
+]
+all = ["repochat[dev]"]
+
+[project.scripts]
+repochat = "repo_chat.api:run_server"
+repochat-ui = "repo_chat.ui:main"
+
+[project.urls]
+Homepage = "https://github.com/KunjShah01/codebase-swarm"
+Repository = "https://github.com/KunjShah01/codebase-swarm"
+
+[tool.hatch.build.targets.wheel]
+packages = ["repo_chat"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "A", "SIM"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = false
+warn_return_any = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-v --tb=short"
